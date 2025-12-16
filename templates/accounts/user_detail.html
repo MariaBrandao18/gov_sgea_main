@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Usuário · {{ u.username }} · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="mb-0">Usuário: {{ u.username }}</h2>
+    <div class="d-flex" style="gap:.5rem">
+      <a class="br-button secondary" href="{% url 'users:update' u.pk %}">Editar</a>
+      <form method="post" action="{% url 'users:delete' u.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button class="br-button danger" type="submit" onclick="return confirm('Confirma excluir {{ u.username }}?')">Excluir</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Dados do usuário -->
+    <div class="col-sm-8">
+      <div class="br-card mb-3">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center w-100">
+            <span class="h5 mb-0">Dados do usuário</span>
+            <div class="d-flex" style="gap:.5rem">
+              {% if u.is_active %}
+                <span class="br-tag small success">Ativo</span>
+              {% else %}
+                <span class="br-tag small danger">Inativo</span>
+              {% endif %}
+              <span class="br-tag small">{{ u.get_perfil_display|default:u.perfil }}</span>
+              {% if u.is_staff %}<span class="br-tag small info">Staff</span>{% endif %}
+              {% if u.is_superuser %}<span class="br-tag small warning">Superusuário</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="card-content">
+          <div class="row">
+            <div class="col-sm-6">
+              <p class="mb-1"><strong>Nome</strong></p>
+              <p>{{ u.get_full_name|default:"—" }}</p>
+            </div>
+            <div class="col-sm-6">
+              <p class="mb-1"><strong>E-mail</strong></p>
+              <p>{{ u.email|default:"—" }}</p>
+            </div>
+            <div class="col-sm-6">
+              <p class="mb-1"><strong>Telefone</strong></p>
+              <p>{{ u.telefone|default:"—" }}</p>
+            </div>
+            <div class="col-sm-6">
+              <p class="mb-1"><strong>Instituição</strong></p>
+              <p>{{ u.instituicao|default:"—" }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo de atividades -->
+    <div class="col-sm-4">
+      <div class="br-card mb-3">
+        <div class="card-header"><span class="h5 mb-0">Resumo</span></div>
+        <div class="card-content">
+          <ul class="br-list" role="list">
+            <li class="br-item" role="listitem">
+              <span class="text">Eventos organizados</span>
+              <span class="br-tag small">{{ events_created|length }}</span>
+            </li>
+            <li class="br-item" role="listitem">
+              <span class="text">Inscrições</span>
+              <span class="br-tag small">{{ registrations|length }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="br-card">
+        <div class="card-header"><span class="h5 mb-0">Ações rápidas</span></div>
+        <div class="card-content d-grid" style="gap:.5rem">
+          {# <a class="br-button secondary" href="{% url 'users:enviar_email' user.id %}">Enviar e-mail</a> #} <!--temporáriamente desligada -->
+          <a class="br-button secondary" href="{% url 'users:update' u.pk %}">Alterar permissões</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="br-card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="h5 mb-0">Eventos organizados</span>
+      <span class="small text-muted">{{ events_created|length }} registro(s)</span>
+    </div>
+    <div class="card-content">
+      {% if events_created %}
+        <div class="br-table w-100">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Início</th>
+                <th>Local</th>
+                <th class="text-center" style="width:120px">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in events_created %}
+                <tr>
+                  <td><a href="{% url 'events:detail' e.pk %}">{{ e.titulo }}</a></td>
+                  <td>{{ e.dt_inicio|date:"d/m/Y H:i" }}</td>
+                  <td>{{ e.local|default:"—" }}</td>
+                  <td class="text-center">
+                    <a class="br-button x-small secondary" href="{% url 'events:update' e.pk %}">Editar</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="br-message info" role="status">
+          <div class="message-content"><span class="message-title">Nenhum evento criado.</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Inscrições -->
+  <div class="br-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="h5 mb-0">Inscrições</span>
+      <span class="small text-muted">{{ registrations|length }} registro(s)</span>
+    </div>
+    <div class="card-content">
+      {% if registrations %}
+        <div class="br-table w-100">
+          <table>
+            <thead>
+              <tr>
+                <th>Evento</th>
+                <th>Inscrito em</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in registrations %}
+                <tr>
+                  <td><a href="{% url 'events:detail' r.event.pk %}">{{ r.event.titulo }}</a></td>
+                  <td>{{ r.registered_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="br-message info" role="status">
+          <div class="message-content"><span class="message-title">Nenhuma inscrição encontrada.</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Eventos · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2" style="gap:.5rem; flex-wrap:wrap">
+    <h2 class="mb-0">Eventos</h2>
+
+    {% if user.is_authenticated %}
+      {% if user.is_staff or user.perfil == "organizer" %}
+        <a class="br-button primary" href="{% url 'events:create' %}">Novo evento</a>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <form method="get" action="{% url 'events:list' %}" class="mb-3" role="search" aria-label="Buscar eventos">
+    <div class="row">
+      <div class="col-sm-9">
+        <div class="br-input">
+          <label for="q">Buscar</label>
+          <input id="q" name="q" type="search" placeholder="Título, descrição, local ou responsável"
+                 value="{{ q|default:'' }}">
+        </div>
+      </div>
+      <div class="col-sm-3 d-flex align-items-end">
+        <div class="w-100 d-flex" style="gap:.5rem">
+          <button class="br-button w-100 btn-buscar" type="submit" >Buscar</button>
+          {% if q %}
+            <a class="br-button secondary" href="{% url 'events:list' %}">Limpar</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+    {% if banners %}
+    <div id="carouselBanners" class="carousel slide mb-4" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        {% for event in banners %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}" style="cursor: pointer;">
+            <a href="{% url 'events:detail' event.id %}">
+              <img src="{{ event.banner.url }}" class="d-block w-100"
+                  alt="{{ event.titulo }}"
+                  style="width: 100%; max-height: 450px; object-fit: contain; object-position: center; background-color: #f2f4f5; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+            </a>
+            <div class="carousel-caption d-none d-md-block">
+              <h5 class="fw-bold">{{ event.titulo }}</h5>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselBanners" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+      </button>
+
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselBanners" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Próximo</span>
+      </button>
+    </div>
+    {% else %}
+    <div class="br-message info mb-4" role="status">
+      <div class="message-content">
+        <span class="message-title">Ainda não há banners cadastrados para exibir.</span>
+      </div>
+    </div>
+
+  {% endif %}
+
+  {% if events %}
+    <div class="br-table w-100">
+      <table>
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>Tipo</th>
+            <th>Início</th>
+            <th>Local</th>
+            <th>Capacidade</th>
+            <th>Vagas</th>
+            {% if user.is_authenticated %}
+              {% if user.is_staff or user.perfil == "organizer" %}
+                <th class="text-center" style="width:160px">Ações</th>
+              {% endif %}
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in events %}
+            <tr>
+              <td><a href="{% url 'events:detail' e.pk %}">{{ e.titulo }}</a></td>
+              <td>{{ e.get_type_display }}</td>
+              <td>{{ e.dt_inicio|date:"d/m/Y H:i" }}</td>
+              <td>{{ e.local|default:"—" }}</td>
+              <td>{{ e.capacidade }}</td>
+              <td>
+                {% if e.slots_left > 0 %}
+                  <span class="br-tag small success">{{ e.slots_left }} restantes</span>
+                {% else %}
+                  <span class="br-tag small danger">Lotado</span>
+                {% endif %}
+              </td>
+
+              {% if user.is_authenticated %}
+                {% if user.is_staff or user.perfil == "organizer" or e.admin_id == user.id %}
+                  <td class="text-center">
+                    <a class="br-button x-small secondary" href="{% url 'events:update' e.pk %}">Editar</a>
+                    <form method="post" action="{% url 'events:delete' e.pk %}" style="display:inline">
+                      {% csrf_token %}
+                      <button class="br-button x-small danger" type="submit"
+                              onclick="return confirm('Confirma excluir? (bloqueado se houver inscrições)')">Excluir</button>
+                    </form>
+                  </td>
+                {% endif %}
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {# Paginação (se a view usar paginate_by) #}
+    {% if is_paginated %}
+      <nav class="mt-2" aria-label="Paginação">
+        <ul class="br-pagination">
+          {% if page_obj.has_previous %}
+            <li><a class="br-button circle" href="?page=1{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Primeira">«</a></li>
+            <li><a class="br-button circle" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Anterior">‹</a></li>
+          {% endif %}
+
+          <li class="mr-2">
+            <span class="small">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+          </li>
+
+          {% if page_obj.has_next %}
+            <li><a class="br-button circle" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Próxima">›</a></li>
+            <li><a class="br-button circle" href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Última">»</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="br-message info" role="status">
+      <div class="message-content">
+        <span class="message-title">Nenhum evento cadastrado.</span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

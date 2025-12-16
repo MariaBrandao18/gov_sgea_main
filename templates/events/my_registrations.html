@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Minhas inscrições · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <h2 class="mb-2">Minhas inscrições</h2>
+
+  {% if regs %}
+    <div class="br-table w-100">
+      <table>
+        <thead>
+          <tr>
+            <th>Evento</th>
+            <th>Tipo</th>
+            <th>Início</th>
+            <th>Término</th>
+            <th>Local</th>
+            <th>Inscrito em</th>
+            <th>Status</th>
+            <th class="text-center" style="width:220px">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in regs %}
+            <tr>
+              <td><a href="{% url 'events:detail' r.event.pk %}">{{ r.event.titulo }}</a></td>
+              <td>{{ r.event.get_type_display }}</td>
+              <td>{{ r.event.dt_inicio|date:"d/m/Y H:i" }}</td>
+              <td>{{ r.event.dt_fim|date:"d/m/Y H:i" }}</td>
+              <td>{{ r.event.local|default:"—" }}</td>
+              <td>{{ r.registered_at|date:"d/m/Y H:i" }}</td>
+              <td>
+                {% if r.event.dt_inicio > agora %}
+                  <span class="br-tag small info">Agendado</span>
+                {% elif r.event.dt_fim <= agora %}
+                  <span class="br-tag small warning">Finalizado</span>
+                {% else %}
+                  <span class="br-tag small success">Em andamento</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <a class="br-button x-small secondary" href="{% url 'events:detail' r.event.pk %}">Ver detalhes</a>
+
+                {% if r.event.dt_fim <= agora %}
+                  <form method="post" action="{% url 'certificates:emitir' r.event.pk %}" style="display:inline">
+                    {% csrf_token %}
+                    <button class="br-button x-small primary" type="submit">Emitir certificado</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{% url 'events:unregister' r.event.pk %}" style="display:inline">
+                    {% csrf_token %}
+                    <button class="br-button x-small danger" type="submit">Cancelar inscrição</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {# Paginação (se a view paginar regs) #}
+    {% if is_paginated %}
+      <nav class="mt-2" aria-label="Paginação">
+        <ul class="br-pagination">
+          {% if page_obj.has_previous %}
+            <li><a class="br-button circle" href="?page=1" aria-label="Primeira">«</a></li>
+            <li><a class="br-button circle" href="?page={{ page_obj.previous_page_number }}" aria-label="Anterior">‹</a></li>
+          {% endif %}
+          <li class="mr-2"><span class="small">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+            <li><a class="br-button circle" href="?page={{ page_obj.next_page_number }}" aria-label="Próxima">›</a></li>
+            <li><a class="br-button circle" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Última">»</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="br-message info" role="status">
+      <div class="message-content">
+        <span class="message-title">Você ainda não possui inscrições.</span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

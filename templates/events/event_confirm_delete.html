@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Excluir evento</h2>
+  <p>Tem certeza que deseja excluir o evento <strong>{{ object.titulo }}</strong>?</p>
+  {% if object.registrations.exists %}
+    <article class="contrast">Este evento possui inscrições — a exclusão será bloqueada.</article>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Excluir</button>
+    <a href="{% url 'events:detail' object.pk %}">Voltar</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Editar perfil · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <h2 class="mb-2">Editar perfil</h2>
+
+  {% if form.non_field_errors %}
+    <div class="br-message danger" role="alert">
+      <div class="message-content">
+        {% for e in form.non_field_errors %}
+          <span class="message-title">{{ e }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <form method="post" class="mt-2" novalidate>
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-sm-6">
+        <div class="br-input {% if form.first_name.errors %}danger{% endif %}">
+          <label for="{{ form.first_name.id_for_label }}">Nome</label>
+          {{ form.first_name }}
+          {% for e in form.first_name.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <div class="br-input {% if form.last_name.errors %}danger{% endif %}">
+          <label for="{{ form.last_name.id_for_label }}">Sobrenome</label>
+          {{ form.last_name }}
+          {% for e in form.last_name.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <div class="br-input {% if form.email.errors %}danger{% endif %}">
+          <label for="{{ form.email.id_for_label }}">E-mail</label>
+          {{ form.email }}
+          {% for e in form.email.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <div class="br-input {% if form.telefone.errors %}danger{% endif %}">
+          <label for="{{ form.telefone.id_for_label }}">Telefone</label>
+          {{ form.telefone }}
+          {% for e in form.telefone.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <div class="br-input {% if form.instituicao.errors %}danger{% endif %}">
+          <label for="{{ form.instituicao.id_for_label }}">Instituição</label>
+          {{ form.instituicao }}
+          {% for e in form.instituicao.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <div class="br-input {% if form.username.errors %}danger{% endif %}">
+          <label for="{{ form.username.id_for_label }}"></label>
+          {{ form.username }}
+          {% for e in form.username.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 d-flex" style="gap:.5rem; flex-wrap:wrap">
+      <button class="br-button primary" type="submit">Salvar</button>
+      <a class="br-button secondary" href="{% url 'account:me' %}">Cancelar</a>
+      <a class="br-button secondary" href="{% url 'password_change' %}">Alterar senha</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

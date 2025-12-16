@@ -1,0 +1,445 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}SGEA — GOV.BR{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+
+  {# GOV.BR Design System #}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@govbr-ds/core/dist/core.min.css" />
+
+  {# Bootstrap 5 CSS #}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet" />
+
+  <link rel="icon" href="{% static 'img/logoGov.png' %}" sizes="any">
+
+  {% block extra_head %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .brand-inline {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      text-decoration: none;
+    }
+
+    .brand-inline .br-logo img {
+      height: 25px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-inline .br-title {
+      color: #1351b4 !important;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .search-collapsible {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .search-collapsible .search-toggle {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-collapsible .search-input-wrapper {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--interactive, #c6c6c6);
+      border-radius: .25rem;
+      overflow: hidden;
+      width: 0;
+      opacity: 0;
+      padding: 0;
+      transition: width .2s ease, opacity .2s ease, padding .2s ease;
+    }
+
+    .search-collapsible.is-open .search-input-wrapper,
+    .search-collapsible:focus-within .search-input-wrapper {
+      width: 260px;
+      opacity: 1;
+      padding: 0 .5rem;
+    }
+
+    .search-collapsible input[type="search"] {
+      border: 0;
+      outline: 0;
+      padding: .5rem .25rem;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+    }
+
+    .search-collapsible .search-submit {
+      display: none;
+    }
+
+    @media (max-width:576px) {
+
+      .search-collapsible.is-open .search-input-wrapper,
+      .search-collapsible:focus-within .search-input-wrapper {
+        width: 180px;
+      }
+
+      .brand-inline .br-title {
+        font-size: 1rem;
+      }
+    }
+
+    .header-menu {
+      position: relative;
+    }
+
+    .header-menu .header-menu-container {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #e0e0e0;
+      z-index: 20;
+    }
+
+    .header-menu.is-open .header-menu-container {
+      display: block;
+    }
+
+    :root {
+      --footer-height: 4cm;
+    }
+
+    .br-footer--flex {
+      position: flex;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--footer-height);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      background: #071D41;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    main#conteudo-principal {
+      padding-bottom: calc(var(--footer-height) + 16px);
+    }
+
+    .br-footer--flex .container-lg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .br-footer--flex .br-list.horizontal {
+      margin: 0;
+    }
+
+    .br-footer--flex .br-item {
+      padding: 0;
+    }
+
+    .br-footer--flex .text,
+    .br-footer--flex .small {
+      font-size: .95rem;
+    }
+
+    .btn-entrar{
+      border: 3px solid #1351b4 !important;
+    }
+
+    .btn-criar-conta {
+      background-color: #1351b4 !important; 
+      color: #fff !important; 
+      border-color: #1351b4 !important; 
+    }
+
+    .btn-criar-conta:hover {
+        background-color: #7292c7 !important; 
+        border-color: #7292c7 !important;
+        color: #fff !important;
+    }
+
+    .btn-buscar{
+      background-color: #1351b4 !important; 
+      color: #fff !important;
+      border-color: #1351b4 !important;
+    }
+
+    .btn-buscar:hover{
+      background-color: #7292c7 !important; 
+      color: #fff !important;
+      border-color: #7292c7 !important;
+    }
+
+    .search-toggle svg {
+      width: 26px !important;
+      height: 26px !important;
+    }
+
+    .info{
+      margin-top: 20px !important;
+    }
+
+    .event-banner {
+    width: 50%;
+    height: auto;       
+    object-fit: contain; 
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+      filter: invert(1); 
+  }
+
+  .carousel-control-prev,
+  .carousel-control-next {
+      width: 60px;
+  }
+
+  .header-menu .menu-link {
+    display: inline-block;
+    padding: 12px 20px;
+    color: #555; 
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+    transition: color 0.2s ease-in-out;
+  }
+
+  .header-menu .menu-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 5px;
+      width: 0%;
+      height: 2px;
+      background-color: #1351b4; 
+      transition: width 0.25s ease-in-out;
+  }
+
+  .header-menu .menu-link:hover {
+      color: #1351b4;
+  }
+
+  .header-menu .menu-link:hover::after {
+      width: 100%;
+  }
+
+  .header-menu .menu-link.active {
+      color: #1351b4;
+  }
+
+  .header-menu .menu-link.active::after {
+      width: 100%;
+  }
+  </style>
+  {% endblock %}
+
+</head>
+
+<body>
+  <div class="br-skiplink">
+    <a class="br-item" href="#conteudo-principal">Ir para o conteúdo</a>
+    <a class="br-item" href="#busca-global">Ir para a busca</a>
+    <a class="br-item" href="#menu-principal">Ir para o menu</a>
+  </div>
+
+  <header class="br-header" id="topo" data-sticky="data-sticky">
+    <div class="container-lg">
+      <div class="header-top">
+        <button id="menu-trigger" class="br-button circle" type="button" aria-expanded="false"
+          aria-controls="menu-container" aria-label="Abrir menu" style="margin-right:.75rem">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" fill="currentColor" />
+          </svg>
+        </button>
+        <div class="header-logo">
+          <a class="br-brand brand-inline" href="{% url 'events:list' %}" title="SGEA — GOV.BR">
+            <div class="br-logo">
+              <img src="{% static 'img/image-removebg-preview.png' %}" alt="Logo do SGEA" /> <!--Logo no header-->
+            </div>
+            <div class="br-title">Sistema de Gestão de Eventos Acadêmicos</div>
+          </a>
+        </div>
+        <div class="header-search" id="busca-global">
+          <form class="search-collapsible" role="search" method="get" action="{% url 'events:list' %}">
+            <button class="br-button circle search-toggle" type="button" aria-label="Abrir busca">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M10 4a6 6 0 0 1 4.472 9.998l4.265 4.265-1.414 1.414-4.265-4.265A6 6 0 1 1 10 4m0 2a4 4 0 1 0 .001 8.001A4 4 0 0 0 10 6z"
+                  fill="currentColor" />
+              </svg>
+            </button>
+            <span class="search-input-wrapper" aria-hidden="true">
+              <label for="q" class="sr-only"></label>
+              <input id="q" name="q" type="search" placeholder="Buscar eventos" value="{{ q|default:'' }}" />
+              <button class="search-submit" type="submit">Buscar</button>
+            </span>
+          </form>
+        </div>
+        <div class="header-actions">
+          <div class="header-login">
+            {% if user.is_authenticated %}
+            <a class="br-button small secondary" href="{% url 'account:me' %}" title="Ver meu perfil">
+              Olá, {% firstof user.first_name user.get_username %}
+            </a>
+            <form method="post" action="{% url 'logout' %}" class="d-inline"> 
+              {% csrf_token %}
+              <button class="br-button" type="submit" data-variant="secondary">Sair</button>
+            </form>
+            {% else %}
+            <a class="br-button btn-entrar" data-variant="secondary" href="{% url 'login' %}">Entrar</a>
+            <a class="br-button ml-2 btn-criar-conta" href="{% url 'signup' %}">Criar conta</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="header-bottom">
+        <div class="header-menu" id="menu-principal">
+          <div id="menu-container" class="header-menu-container" aria-hidden="true">
+            <div class="header-menu-content">
+              <nav class="br-menu" role="navigation" aria-label="Menu principal">
+                <ul class="menu-list">
+                  <li class="menu-item"><a class="menu-link" href="{% url 'events:list' %}">Eventos</a></li>
+                  <li class="menu-item"><a class="menu-link" href="{% url 'events:my_regs' %}">Minhas inscrições</a>
+                  </li>
+
+                  {% if user.is_authenticated %}
+                  {% if user.is_staff or user.perfil == 'admin' %}
+                  <li class="menu-item"><a class="menu-link" href="{% url 'events:create' %}">Novo evento</a></li>
+                  <li class="menu-item"><a class="menu-link" href="{% url 'users:list' %}">Usuários</a></li>
+                  <li class="menu-item"><a class="menu-link" href="{% url 'audit:usage_log' %}">Log de uso</a></li>
+                  {% endif %}
+                  {% endif %}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <div class="container-lg mt-3">
+    {% if messages %}
+    <div class="mt-2">
+      {% for m in messages %}
+      <div class="br-message
+               {% if 'error' in m.tags %}danger
+               {% elif 'warning' in m.tags %}warning
+               {% elif 'success' in m.tags %}success
+               {% else %}info{% endif %}" role="alert">
+        <div class="message-content">
+          <span class="message-title">{{ m }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <main id="conteudo-principal" class="container-lg my-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="br-footer br-footer--flex">
+    <div class="container-lg">
+      <div class="br-list horizontal" role="list">
+        <div class="br-item" role="listitem">
+          <span class="text">SGEA - Sistema de Gestão de Eventos Acadêmicos</span>
+        </div>
+        <div class="br-item" role="listitem">
+          <span class="text">Padrão de Interface: Design System GOV.BR</span>
+        </div>
+      </div>
+      <div class="small text-muted">© {% now "Y" %} Governo Federal do Brasil</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@govbr-ds/core/dist/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (function () {
+      const form = document.querySelector('.search-collapsible');
+      if (!form) return;
+      const toggle = form.querySelector('.search-toggle');
+      const input = form.querySelector('input[type="search"]');
+
+      function open() { form.classList.add('is-open'); input.focus({ preventScroll: true }); }
+      function close() { form.classList.remove('is-open'); input.blur(); }
+
+      toggle.addEventListener('click', function () {
+        if (form.classList.contains('is-open')) {
+          if (input.value && input.value.trim().length) { form.submit(); }
+          else { close(); }
+        } else {
+          open();
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (!form.contains(e.target)) close();
+      });
+      form.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+    })();
+
+    (function () {
+      const menu = document.getElementById('menu-principal');
+      if (!menu) return;
+      const trigger = document.getElementById('menu-trigger');
+      if (!trigger) return;
+      trigger.addEventListener('click', function () {
+        const open = menu.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+
+<script>
+  $(function() {
+    var $tel = $('#id_telefone');
+    if ($tel.length) {
+      $tel.mask('(00) 00000-0000');
+    }
+  });
+</script>
+
+  {# Scripts extras de cada página (como o JS do modal de payload) #}
+  {% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  {% endblock %}
+
+</body>
+
+</html>

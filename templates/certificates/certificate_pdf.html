@@ -1,0 +1,353 @@
+{% load static %}
+
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificado SGEA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: DejaVu Sans, 'Rawline', 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #1351B4 0%, #071D41 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .certificate-container {
+      width: 100%;
+      max-width: 1000px;
+      background: #FFFFFF;
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .certificate-header {
+      background: #1351B4;
+      padding: 30px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid #FFB81C;
+    }
+
+    .gov-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gov-coat {
+      height: 50px;
+      width: auto;
+    }
+
+    .gov-flag {
+      width: 50px;
+      height: 35px;
+      background: linear-gradient(to bottom,
+          #009B3A 0%,
+          #009B3A 35%,
+          #FFDF00 35%,
+          #FFDF00 65%,
+          #002776 65%,
+          #002776 100%);
+      border-radius: 2px;
+    }
+
+    .gov-text {
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .header-right {
+      text-align: right;
+    }
+
+    .header-right-main {
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .header-right-sub {
+      color: #FFB81C;
+      font-size: 12px;
+    }
+
+    .certificate-body {
+      padding: 60px 40px;
+      background: #FFFFFF;
+    }
+
+    .decorative-border {
+      position: relative;
+      padding: 20px;
+    }
+
+    .decorative-border::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 2px solid #1351B4;
+      border-radius: 4px;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .certificate-title {
+      text-align: center;
+      font-size: 42px;
+      font-weight: 700;
+      color: #1351B4;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .certificate-subtitle {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 400;
+      color: #555555;
+      margin-bottom: 35px;
+    }
+
+    .certificate-content {
+      text-align: center;
+      line-height: 1.8;
+      color: #333333;
+      font-size: 18px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .recipient-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1351B4;
+      margin: 25px 0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .course-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333333;
+      margin: 20px 0;
+    }
+
+    .details {
+      margin: 30px 0;
+      font-size: 16px;
+      color: #555555;
+    }
+
+    .details p {
+      margin: 6px 0;
+    }
+
+    .signature-section {
+      margin-top: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 100px;
+      flex-wrap: wrap;
+    }
+
+    .signature-block {
+      text-align: center;
+      min-width: 250px;
+    }
+
+    .signature-line {
+      width: 100%;
+      height: 2px;
+      background: #1351B4;
+      margin-bottom: 12px;
+    }
+
+    .signature-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333333;
+      margin-bottom: 4px;
+    }
+
+    .signature-title {
+      font-size: 14px;
+      color: #555555;
+    }
+
+    .certificate-footer {
+      background: #F8F8F8;
+      padding: 25px 40px;
+      border-top: 1px solid #E0E0E0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: #555555;
+    }
+
+    .verification-code {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #1351B4;
+      font-weight: 600;
+      padding: 8px 15px;
+      background: #E8F0FC;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .certificate-header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+
+      .certificate-body {
+        padding: 40px 20px;
+      }
+
+      .certificate-title {
+        font-size: 32px;
+      }
+
+      .recipient-name {
+        font-size: 24px;
+      }
+
+      .course-name {
+        font-size: 20px;
+      }
+
+      .signature-section {
+        gap: 50px;
+      }
+
+      .certificate-footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="certificate-container">
+    <div class="certificate-header">
+      <div class="gov-logo">
+        <!-- IMAGEM DO SEU TEMPLATE ORIGINAL -->
+        <img src="{{ image_url }}" alt="Brasão" class="gov-coat">
+        <div class="gov-flag"></div>
+        <div class="gov-text">
+          GOVERNO<br>FEDERAL
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-right-main">
+          Certificado Digital
+        </div>
+        <div class="header-right-sub">
+          Documento Oficial
+        </div>
+      </div>
+    </div>
+
+    <div class="certificate-body">
+      <div class="decorative-border">
+        <h1 class="certificate-title">CERTIFICADO</h1>
+        <h2 class="certificate-subtitle">SGEA – Sistema de Gestão de Eventos Acadêmicos</h2>
+
+        <div class="certificate-content">
+          <p>Certificamos que</p>
+
+          <!-- LÓGICA ORIGINAL DO NOME DO USUÁRIO -->
+          <div class="recipient-name">
+            {% if user.first_name or user.last_name %}
+            {{ user.first_name }}{% if user.last_name %} {{ user.last_name }}{% endif %}
+            {% else %}
+            {{ user.username }}
+            {% endif %}
+          </div>
+
+          <p>participou do evento</p>
+
+          <!-- LÓGICA ORIGINAL DO EVENTO -->
+          <div class="course-name">
+            <strong>{{ event.titulo }}</strong> ({{ event.get_type_display }})
+          </div>
+
+          <div class="details">
+            <p>
+              realizado em
+              <strong>{{ event.dt_inicio|date:"d/m/Y H:i" }}</strong>
+              a
+              <strong>{{ event.dt_fim|date:"d/m/Y H:i" }}</strong>,
+            </p>
+            <p>
+              no local <strong>{{ event.local }}</strong>.
+            </p>
+            <p>
+              Emitido em <strong>{{ data|date:"d/m/Y H:i" }}</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- ASSINATURA OPCIONAL, PODE AJUSTAR OS TEXTOS FIXOS OU LIGAR A MODELOS DO DJANGO -->
+        <div class="signature-section">
+          <div class="signature-block">
+            <div class="signature-line"></div>
+            <div class="signature-name">
+              ______________
+            </div>
+            <div class="signature-title">
+              Responsável pela Emissão
+            </div>
+            <div class="signature-title">
+              Instituição / Órgão Emissor
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="certificate-footer">
+      <div class="footer-text">
+        Emitido digitalmente por meio do Sistema de Gestão de Eventos Acadêmicos (SGEA).
+      </div>
+      <div class="verification-code">
+        Código de verificação: BR-2025-CERT-8X9K2M4P
+        <!-- você pode trocar depois por uma variável, ex.: {{ codigo_verificacao }} -->
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

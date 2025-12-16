@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Usuários · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="mb-0">Usuários</h2>
+    <a class="br-button primary" href="{% url 'users:create' %}">Novo usuário</a>
+  </div>
+
+  <form method="get" action="{% url 'users:list' %}" class="mb-3">
+    <div class="row">
+      <div class="col-sm-9">
+        <div class="br-input">
+          <label for="q">Buscar</label>
+          <input id="q" name="q" type="search" placeholder="Nome, usuário, e-mail ou perfil" value="{{ q|default:'' }}">
+        </div>
+      </div>
+      <div class="col-sm-3 d-flex align-items-end">
+        <div class="w-100 d-flex" style="gap:.5rem">
+          <button class="br-button w-100" type="submit">Buscar</button>
+          <a class="br-button secondary" href="{% url 'users:list' %}">Limpar</a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% if users %}
+  <div class="br-table w-100">
+    <table>
+      <thead>
+        <tr>
+          <th>Usuário</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Perfil</th>
+          <th>Staff</th>
+          <th>Ativo</th>
+          <th class="text-center" style="width:200px">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><a href="{% url 'users:detail' u.pk %}">{{ u.username }}</a></td>
+          <td>{{ u.get_full_name|default:"—" }}</td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>
+            {{ u.get_perfil_display|default:u.perfil }}
+          </td>
+          <td>
+            {% if u.is_staff %}
+              <span class="br-tag small success">Sim</span>
+            {% else %}
+              <span class="br-tag small">Não</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="br-tag small success">Sim</span>
+            {% else %}
+              <span class="br-tag small danger">Não</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a class="br-button x-small secondary" href="{% url 'users:update' u.pk %}">Editar</a>
+            <form method="post" action="{% url 'users:delete' u.pk %}" style="display:inline">
+              {% csrf_token %}
+              <button class="br-button x-small danger" type="submit"
+                      onclick="return confirm('Confirma excluir {{ u.username }}?')">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <nav class="mt-2" aria-label="Paginação">
+      <ul class="br-pagination">
+        {% if page_obj.has_previous %}
+          <li><a class="br-button circle" href="?page=1{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Primeira">«</a></li>
+          <li><a class="br-button circle" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Anterior">‹</a></li>
+        {% endif %}
+
+        <li class="mr-2"><span class="small">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% if page_obj.has_next %}
+          <li><a class="br-button circle" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Próxima">›</a></li>
+          <li><a class="br-button circle" href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q|urlencode }}{% endif %}" aria-label="Última">»</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  {% else %}
+    <div class="br-message info" role="status">
+      <div class="message-content">
+        <span class="message-title">Nenhum usuário encontrado.</span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

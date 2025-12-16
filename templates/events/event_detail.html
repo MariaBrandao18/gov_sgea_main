@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ event.titulo }} · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+
+  <div class="d-flex justify-content-between align-items-center mb-2"
+       style="gap:.5rem; flex-wrap:wrap">
+    <h2 class="mb-0">{{ event.titulo }}</h2>
+
+    {% if pode_gerir %}
+    <div class="d-flex align-items-center" style="gap:.5rem; flex-wrap:wrap">
+      <a href="{% url 'events:update' event.pk %}" class="br-button secondary">
+        Editar evento
+      </a>
+
+      <form method="post" action="{% url 'events:delete' event.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="br-button danger">
+          Cancelar evento
+        </button>
+      </form>
+
+      {# NOVO: botão Finalizar evento (manual) #}
+      {% if not finalizado %}
+      <form method="post" action="{% url 'events:finish' event.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="br-button warning">
+          Finalizar evento
+        </button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if event.banner %}
+  <img src="{{ event.banner.url }}"
+       alt="Banner do Evento"
+       class="event-banner">
+    {% else %}
+  <div class="br-message info mb-3" role="status">
+    <div class="message-content">
+      <span class="message-title">Este evento não possui banner.</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="mb-2" style="display:flex; gap:.5rem; flex-wrap:wrap">
+    <span class="br-tag small">{{ event.get_type_display }}</span>
+
+    {% if finalizado %}
+      <span class="br-tag small warning">Finalizado</span>
+    {% else %}
+      <span class="br-tag small success">Em andamento/previsto</span>
+    {% endif %}
+
+    {% if lotado %}
+      <span class="br-tag small danger">Lotado</span>
+    {% else %}
+      <span class="br-tag small info">
+        Vagas: {{ event.capacidade|default:0 }} / Inscritos: {{ qtd_inscritos|default:0 }}
+      </span>
+      <span class="br-tag small">
+        {{ event.slots_left }} restantes
+      </span>
+    {% endif %}
+  </div>
+
+  <div class="br-card mb-3">
+    <div class="card-content">
+      <div class="row">
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Início</strong></p>
+          <p>{{ event.dt_inicio|date:"d/m/Y H:i" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Término</strong></p>
+          <p>{{ event.dt_fim|date:"d/m/Y H:i" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Local</strong></p>
+          <p>{{ event.local|default:"—" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Capacidade</strong></p>
+          <p>
+            {{ event.capacidade }}
+            &nbsp;|&nbsp;
+            <strong>Inscritos:</strong> {{ qtd_inscritos }}
+          </p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Professor responsável</strong></p>
+          {% if event.professor_responsavel %}
+            <p>
+              {{ event.professor_responsavel.get_full_name|default:event.professor_responsavel.username }}
+            </p>
+          {% else %}
+            <p>—</p>
+          {% endif %}
+        </div>
+        {% if event.descricao %}
+        <div class="col-12">
+          <p class="mb-1"><strong>Descrição</strong></p>
+          <p>{{ event.descricao }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-2">
+    {% if user.is_authenticated %}
+      {% if ja_inscrito %}
+        {% if finalizado %}
+          <form method="post" action="{% url 'certificates:emitir' event.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="br-button primary" type="submit">Emitir certificado</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'events:unregister' event.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="br-button danger" type="submit">Cancelar inscrição</button>
+          </form>
+        {% endif %}
+      {% else %}
+        {% if finalizado %}
+          <div class="br-message warning" role="alert">
+            <div class="message-content">
+              <span class="message-title">Evento finalizado — inscrições encerradas.</span>
+            </div>
+          </div>
+        {% elif lotado %}
+          <div class="br-message danger" role="alert">
+            <div class="message-content">
+              <span class="message-title">Evento lotado.</span>
+            </div>
+          </div>
+        {% else %}
+          <form method="post" action="{% url 'events:register' event.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="br-button primary" type="submit">Inscrever-se</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    {% else %}
+      <div class="br-message info" role="status">
+        <div class="message-content">
+          <span class="message-title">
+            <a href="{% url 'login' %}?next={{ request.path }}">Entre</a> para se inscrever.
+          </span>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

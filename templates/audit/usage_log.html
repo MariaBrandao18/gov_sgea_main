@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>Log de uso</h1>
+
+  <form method="get" class="mb-3">
+    <label for="user" class="form-label">Filtrar por usuário:</label>
+    <select id="user" name="user" class="form-select" onchange="this.form.submit()">
+      <option value="">Todos</option>
+      {% for u in users %}
+        <option value="{{ u.id }}"
+                {% if selected_user_id == u.id|stringformat:"s" %}selected{% endif %}>
+          {{ u.get_full_name|default:u.username }}
+        </option>
+      {% endfor %}
+    </select>
+  </form>
+
+  {# Agrupa os logs por usuário #}
+  {% regroup logs by user as logs_by_user %}
+
+  {% for group in logs_by_user %}
+    <h3 class="mt-4">
+      {{ group.grouper.get_full_name|default:group.grouper.username }}
+    </h3>
+
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Data/Hora</th>
+          <th>Método</th>
+          <th>URL</th>
+          <th>Status</th>
+          <th>IP</th>
+          <th>Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in group.list %}
+          <tr>
+            <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+            <td>{{ log.method }}</td>
+            <td>{{ log.path }}</td>
+            <td>{{ log.status_code }}</td>
+            <td>{{ log.ip_address }}</td>
+            <td>
+              {% if log.data %}
+              <button type="button"
+                      class="btn btn-outline-secondary btn-sm view-payload-btn"
+                      data-log-id="{{ log.id }}"
+                      data-created="{{ log.created_at|date:'d/m/Y H:i:s' }}"
+                      data-method="{{ log.method }}"
+                      data-path="{{ log.path|escape }}"
+                      data-status="{{ log.status_code }}"
+                      data-ip="{{ log.ip_address }}"
+                      data-ua="{{ log.user_agent|default:''|escape }}"
+                      data-payload="{{ log.payload_pretty|escape }}">
+                Ver payload
+              </button>
+              {% else %}
+                <span class="text-muted small">–</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% empty %}
+    <p>Nenhuma ação registrada.</p>
+  {% endfor %}
+
+  {% if is_paginated %}
+    <nav>
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ page_obj.previous_page_number }}{% if selected_user_id %}&user={{ selected_user_id }}{% endif %}">
+              Anterior
+            </a>
+          </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">
+            Página {{ page_obj.number }} de {{ paginator.num_pages }}
+          </span>
+        </li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ page_obj.next_page_number }}{% if selected_user_id %}&user={{ selected_user_id }}{% endif %}">
+              Próxima
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+
+{# Modal para mostrar o payload da requisição #}
+<div class="modal fade" id="payloadModal" tabindex="-1" aria-labelledby="payloadModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="payloadModalLabel">Payload da requisição</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="mb-3">
+          <div class="row">
+            <div class="col-md-6">
+              <div><strong>Data/Hora:</strong> <span id="logCreated"></span></div>
+              <div><strong>Método:</strong> <span id="logMethod"></span></div>
+              <div><strong>Status:</strong> <span id="logStatus"></span></div>
+            </div>
+            <div class="col-md-6">
+              <div><strong>IP:</strong> <span id="logIP"></span></div>
+              <div><strong>User-Agent:</strong> <span id="logUA"></span></div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <strong>URL:</strong>
+            <code id="logPath" class="small"></code>
+          </div>
+        </div>
+
+        <hr>
+
+        <h6>Payload (GET/POST):</h6>
+        <pre class="mb-0 small" id="logPayload" style="white-space: pre-wrap; word-break: break-all;"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var payloadModal = document.getElementById('payloadModal');
+  if (!payloadModal) return;
+
+  var elCreated = document.getElementById('logCreated');
+  var elMethod  = document.getElementById('logMethod');
+  var elStatus  = document.getElementById('logStatus');
+  var elIP      = document.getElementById('logIP');
+  var elUA      = document.getElementById('logUA');
+  var elPath    = document.getElementById('logPath');
+  var elPayload = document.getElementById('logPayload');
+  var title     = payloadModal.querySelector('.modal-title');
+
+  document.querySelectorAll('.view-payload-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var logId   = btn.getAttribute('data-log-id')   || '';
+      var created = btn.getAttribute('data-created')  || '';
+      var method  = btn.getAttribute('data-method')   || '';
+      var status  = btn.getAttribute('data-status')   || '';
+      var ip      = btn.getAttribute('data-ip')       || '';
+      var ua      = btn.getAttribute('data-ua')       || '';
+      var path    = btn.getAttribute('data-path')     || '';
+      var payload = btn.getAttribute('data-payload')  || '';
+
+      if (title) {
+        title.textContent = 'Payload da requisição (log #' + logId + ')';
+      }
+
+      if (elCreated) elCreated.textContent = created;
+      if (elMethod)  elMethod.textContent  = method;
+      if (elStatus)  elStatus.textContent  = status;
+      if (elIP)      elIP.textContent      = ip;
+      if (elUA)      elUA.textContent      = ua;
+      if (elPath)    elPath.textContent    = path;
+      if (elPayload) elPayload.textContent = payload || 'Sem dados registrados para esta requisição.';
+      if (window.bootstrap && bootstrap.Modal) {
+        var modal = bootstrap.Modal.getOrCreateInstance(payloadModal);
+        modal.show();
+      }
+      else if (window.jQuery && jQuery.fn.modal) {
+        jQuery(payloadModal).modal('show');
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

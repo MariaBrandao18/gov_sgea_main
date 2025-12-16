@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Meu perfil · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="mb-0">Meu perfil</h2>
+    <div class="d-flex" style="gap:.5rem">
+      <a class="br-button secondary" href="{% url 'account:me_edit' %}">Editar perfil</a>
+      <a class="br-button secondary" href="{% url 'password_change' %}">Alterar senha</a>
+    </div>
+  </div>
+
+  <div class="br-card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center w-100">
+        <span class="h5 mb-0">Seus dados</span>
+        <div class="d-flex" style="gap:.5rem">
+          {% if me.is_active %}
+            <span class="br-tag small success">Ativo</span>
+          {% else %}
+            <span class="br-tag small danger">Inativo</span>
+          {% endif %}
+          <span class="br-tag small">{{ me.get_perfil_display|default:me.perfil }}</span>
+          {% if me.is_staff %}<span class="br-tag small info">Staff</span>{% endif %}
+          {% if me.is_superuser %}<span class="br-tag small warning">Superusuário</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="card-content">
+      <div class="row">
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Nome</strong></p>
+          <p>{{ me.get_full_name|default:"—" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Usuário</strong></p>
+          <p>{{ me.username }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>E-mail</strong></p>
+          <p>{{ me.email|default:"—" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Telefone</strong></p>
+          <p>{{ me.telefone|default:"—" }}</p>
+        </div>
+        <div class="col-sm-6">
+          <p class="mb-1"><strong>Instituição</strong></p>
+          <p>{{ me.instituicao|default:"—" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

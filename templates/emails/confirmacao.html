@@ -1,0 +1,42 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+
+    <div style="text-align: center;">
+        <img src="cid:logo.png" alt="Logo SGEA" style="width:150px; margin-bottom:20px;">
+    </div>
+
+    <h2>Bem-vindo ao SGEA, {{ usuario.first_name }}!</h2>
+
+    <p>
+        Seu cadastro foi realizado com sucesso.<br>
+        Para ativar sua conta e acessar o sistema, clique no botão abaixo:
+    </p>
+
+    <div style="text-align:center; margin: 30px 0;">
+        <a href="{{ link_confirmacao }}" 
+           style="background:#0057b7; color:white; padding:12px 25px; 
+                  text-decoration:none; border-radius:6px; font-size:16px;">
+            Confirmar Cadastro
+        </a>
+    </div>
+
+    <p>
+        Caso o botão não funcione, copie e cole o link no navegador:
+        <br><br>
+        {{ link_confirmacao }}
+    </p>
+
+    <hr>
+
+    <p style="font-size:12px; color:#777;">
+        Mensagem automática do Sistema de Gestão de Eventos — SGEA.
+    </p>
+
+</body>
+</html>

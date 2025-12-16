@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Editar usuário: {{ object.username }}{% else %}Novo usuário{% endif %} · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <h2 class="mb-2">{% if object %}Editar usuário: {{ object.username }}{% else %}Novo usuário{% endif %}</h2>
+
+  {% if form.non_field_errors %}
+    <div class="br-message danger" role="alert">
+      <div class="message-content">
+        {% for e in form.non_field_errors %}
+          <span class="message-title">{{ e }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <form method="post" class="mt-2" novalidate>
+    {% csrf_token %}
+
+    <div class="br-card mb-3">
+      <div class="card-header"><span class="h5 mb-0">Dados básicos</span></div>
+      <div class="card-content">
+        <div class="row">
+          {% if form.username %}
+            <div class="col-sm-4">
+              <div class="br-input {% if form.username.errors %}danger{% endif %}">
+                <label for="{{ form.username.id_for_label }}">Usuário</label>
+                {{ form.username }}
+                {% for e in form.username.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="col-sm-4">
+            <div class="br-input {% if form.first_name.errors %}danger{% endif %}">
+              <label for="{{ form.first_name.id_for_label }}">Nome</label>
+              {{ form.first_name }}
+              {% for e in form.first_name.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-4">
+            <div class="br-input {% if form.last_name.errors %}danger{% endif %}">
+              <label for="{{ form.last_name.id_for_label }}">Sobrenome</label>
+              {{ form.last_name }}
+              {% for e in form.last_name.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6">
+            <div class="br-input {% if form.email.errors %}danger{% endif %}">
+              <label for="{{ form.email.id_for_label }}">E-mail</label>
+              {{ form.email }}
+              {% for e in form.email.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6">
+            <div class="br-input {% if form.telefone.errors %}danger{% endif %}">
+              <label for="{{ form.telefone.id_for_label }}">Telefone</label>
+              {{ form.telefone }}
+              {% for e in form.telefone.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6">
+            <div class="br-input {% if form.instituicao.errors %}danger{% endif %}">
+              <label for="{{ form.instituicao.id_for_label }}">Instituição</label>
+              {{ form.instituicao }}
+              {% for e in form.instituicao.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6"><br>
+            {% if form.perfil %}
+              <div class="br-input {% if form.perfil.errors %}danger{% endif %}">
+                <label for="{{ form.perfil.id_for_label }}">Perfil</label>
+                {{ form.perfil }}
+                {% for e in form.perfil.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+              </div>
+            {% elif form.perfil %}
+              <div class="br-input {% if form.perfil.errors %}danger{% endif %}">
+                <label for="{{ form.perfil.id_for_label }}">Perfil</label>
+                {{ form.perfil }}
+                {% for e in form.perfil.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if form.password1 or form.password2 %}
+    <div class="br-card mb-3">
+      <div class="card-header">
+        <span class="h5 mb-0">{% if object %}Redefinir senha{% else %}Senha de acesso{% endif %}</span>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          {% if form.password1 %}
+            <div class="col-sm-6">
+              <div class="br-input {% if form.password1.errors %}danger{% endif %}">
+                <label for="{{ form.password1.id_for_label }}">Senha</label>
+                {{ form.password1 }}
+                {% if form.password1.help_text %}
+                  <span class="helper-text small">{{ form.password1.help_text|safe }}</span>
+                {% endif %}
+                {% for e in form.password1.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% if form.password2 %}
+            <div class="col-sm-6">
+              <div class="br-input {% if form.password2.errors %}danger{% endif %}">
+                <label for="{{ form.password2.id_for_label }}">Confirmar senha</label>
+                {{ form.password2 }}
+                {% for e in form.password2.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="br-card mb-3">
+      <div class="card-header"><span class="h5 mb-0">Permissões</span></div>
+      <div class="card-content">
+        <div class="row">
+          {% if form.is_active %}
+            <div class="col-sm-4">
+              <div class="br-switch {% if form.is_active.errors %}danger{% endif %}">
+                {{ form.is_active.as_widget }}
+                <label for="{{ form.is_active.id_for_label }}">Ativo</label>
+              </div>
+              {% for e in form.is_active.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if form.is_staff %}
+            <div class="col-sm-4">
+              <div class="br-switch {% if form.is_staff.errors %}danger{% endif %}">
+                {{ form.is_staff.as_widget }}
+                <label for="{{ form.is_staff.id_for_label }}">Staff</label>
+              </div>
+              {% for e in form.is_staff.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if form.is_superuser %}
+            <div class="col-sm-4">
+              <div class="br-switch {% if form.is_superuser.errors %}danger{% endif %}">
+                {{ form.is_superuser.as_widget }}
+                <label for="{{ form.is_superuser.id_for_label }}">Superusuário</label>
+              </div>
+              {% for e in form.is_superuser.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 d-flex" style="gap:.5rem; flex-wrap:wrap">
+      <button class="br-button primary" type="submit">Salvar</button>
+      <a class="br-button secondary" href="{% url 'users:list' %}">Cancelar</a>
+
+      {% if object %}
+        <form method="post" action="{% url 'users:delete' object.pk %}" style="display:inline">
+          {% csrf_token %}
+          <button class="br-button danger" type="submit" onclick="return confirm('Confirma excluir {{ object.username }}?')">Excluir</button>
+        </form>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

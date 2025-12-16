@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Editar evento{% else %}Novo evento{% endif %} · SGEA — GOV.BR{% endblock %}
+
+{% block content %}
+<div class="container-lg mt-3">
+  <h2 class="mb-2">{% if object %}Editar evento{% else %}Novo evento{% endif %}</h2>
+
+  {% if form.non_field_errors %}
+  <div class="br-message danger" role="alert">
+    <div class="message-content">
+      {% for e in form.non_field_errors %}
+      <span class="message-title">{{ e }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="mt-2" novalidate>
+    {% csrf_token %}
+
+    <div class="br-card mb-3">
+      <div class="card-header"><span class="h5 mb-0">Dados do evento</span></div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-sm-8">
+            <div class="br-input {% if form.titulo.errors %}danger{% endif %}">
+              <label for="{{ form.titulo.id_for_label }}">Título</label>
+              {{ form.titulo }}
+              {% for e in form.titulo.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-4"><br><br>
+            <div class="br-input {% if form.type.errors %}danger{% endif %}">
+              <label for="{{ form.type.id_for_label }}">Tipo</label>
+              {{ form.type }}
+              {% for e in form.type.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6"><br>
+            <div class="br-input {% if form.dt_inicio.errors %}danger{% endif %}">
+              <label for="{{ form.dt_inicio.id_for_label }}">Início</label>
+              {{ form.dt_inicio }}
+              {% for e in form.dt_inicio.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-6"><br>
+            <div class="br-input {% if form.dt_fim.errors %}danger{% endif %}">
+              <label for="{{ form.dt_fim.id_for_label }}">Término</label>
+              {{ form.dt_fim }}
+              {% for e in form.dt_fim.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-8"><br>
+            <div class="br-input {% if form.local.errors %}danger{% endif %}">
+              <label for="{{ form.local.id_for_label }}">Local</label>
+              {{ form.local }}
+              {% for e in form.local.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-sm-4"><br>
+            <div class="br-input {% if form.capacidade.errors %}danger{% endif %}">
+              <label for="{{ form.capacidade.id_for_label }}">Capacidade</label>
+              {{ form.capacidade }}
+              {% for e in form.capacidade.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-12"><br>
+            <div class="br-input {% if form.professor_responsavel.errors %}danger{% endif %}">
+              <label for="{{ form.professor_responsavel.id_for_label }}">Professor responsável</label>
+              {{ form.professor_responsavel }}
+              {% for e in form.professor_responsavel.errors %}
+                <span class="feedback">{{ e }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="col-12"><br>
+            <label for="{{ form.descricao.id_for_label }}">Descrição</label>
+            <div class="br-input {% if form.descricao.errors %}danger{% endif %}">
+
+              {{ form.descricao }}
+              {% for e in form.descricao.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="col-12"><br>
+            <label for="{{ form.banner.id_for_label }}">Banner do Evento</label>
+            <div class="br-input {% if form.banner.errors %}danger{% endif %}">
+              {{ form.banner }}
+              {% for e in form.banner.errors %}<span class="feedback">{{ e }}</span>{% endfor %}
+            </div>
+
+            {% if object.banner %}
+            <div class="mt-3">
+              <p><strong>Banner atual:</strong></p>
+              <img src="{{ object.banner.url }}" alt="Banner atual"
+                   style="max-width: 100%; max-height: 220px; border-radius: 6px; object-fit: cover;">
+            </div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 d-flex" style="gap:.5rem; flex-wrap:wrap">
+      <button class="br-button primary" type="submit">Salvar</button>
+      {% if object %}
+      <a class="br-button secondary" href="{% url 'events:detail' object.pk %}">Cancelar</a>
+      {% else %}
+      <a class="br-button secondary" href="{% url 'events:list' %}">Cancelar</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}
