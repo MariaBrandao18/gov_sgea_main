@@ -271,4 +271,10 @@ Aplicação web em Django para cadastro, inscrição e certificação de eventos
 
     .\setup_demo.bat
 
+
     python manage.py shell -c "from scripts.demo_data import create_demo_data; create_demo_data()"
+
+  ## Autores
+
+  [@pedroalbuquerque1](https://github.com/pedroalbuquerque1) <br>
+  [@MariaBrandao18](https://github.com/MariaBrandao18)
